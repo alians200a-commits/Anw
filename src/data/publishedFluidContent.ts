@@ -1,5 +1,5 @@
 import { INTRAVENOUS_FLUIDS, type IntravenousFluid } from './fluids';
-import { supabase } from '../lib/supabase';
+import { getPublicSupabase, publicSupabaseConfigError } from '../lib/publicSupabase';
 import type { ContentMediaItem } from '../types/contentMedia';
 import { isSafePublishedMediaUrl, isSafeStoragePath } from '../utils/security';
 import { reportRuntimeIssue } from '../utils/runtimeDiagnostics';
@@ -64,6 +64,12 @@ export function localFluidContent(): RuntimeFluidContent {
 export async function loadPublishedFluidContent(): Promise<RuntimeFluidContent> {
   const fallback = localFluidContent();
   try {
+    const supabase = getPublicSupabase();
+    if (!supabase) {
+      reportRuntimeIssue('published-fluids', new Error(publicSupabaseConfigError() ?? 'Supabase is not configured.'));
+      return fallback;
+    }
+
     const { data, error } = await supabase
       .from('published_content_items')
       .select('slug,payload')

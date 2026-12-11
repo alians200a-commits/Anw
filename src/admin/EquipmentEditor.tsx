@@ -233,8 +233,9 @@ export default function EquipmentEditor({ profileId, role, initialRow, onSaved, 
         setRowId(currentId);
         setStatus(data.status as ContentStatus);
       } else {
-        const { error: updateError } = await supabase.from('content_items').update({ ...baseRecord, status: targetStatus }).eq('id', currentId);
+        const { data: updatedRows, error: updateError } = await supabase.from('content_items').update({ ...baseRecord, status: targetStatus }).eq('id', currentId).select('id');
         if (updateError) throw updateError;
+        if (!updatedRows || updatedRows.length !== 1) throw new Error('لم يُحفظ التعديل: العنصر غير موجود أو لا تملك صلاحية تعديله. حدّث الصفحة وحاول مرة ثانية.');
         setStatus(targetStatus);
       }
       if (targetStatus === 'published') {

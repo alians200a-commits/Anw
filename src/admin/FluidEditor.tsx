@@ -133,8 +133,10 @@ export default function FluidEditor({ profileId, role, initialRow, onSaved, onCl
         const {data,error:insertError}=await supabase.from('content_items').insert({...baseRecord,status:targetStatus}).select('id,status').single();
         if(insertError) throw insertError; currentId=data.id as string; setRowId(currentId); setStatus(data.status as ContentStatus);
       } else {
-        const {error:updateError}=await supabase.from('content_items').update({...baseRecord,status:targetStatus}).eq('id',currentId);
-        if(updateError) throw updateError; setStatus(targetStatus);
+        const {data:updatedRows,error:updateError}=await supabase.from('content_items').update({...baseRecord,status:targetStatus}).eq('id',currentId).select('id');
+        if(updateError) throw updateError;
+        if(!updatedRows||updatedRows.length!==1) throw new Error('لم يُحفظ التعديل: العنصر غير موجود أو لا تملك صلاحية تعديله. حدّث الصفحة وحاول مرة ثانية.');
+        setStatus(targetStatus);
       }
       if (targetStatus === 'published') { setMedia(payloadMedia); await cleanupPromotedDraftMedia(cleanupDraftPaths); rollbackPublicPaths = []; }
       setNotice(targetStatus==='published'?'تم حفظ السائل ونشره.':targetStatus==='review'?'تم إرساله للمراجعة.':'تم حفظ المسودة.'); await onSaved();

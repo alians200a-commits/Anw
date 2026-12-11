@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Bookmark, ChevronLeft, Heart } from 'lucide-react';
-import { ANESTHESIA_DRUGS } from '../data/drugs';
-import { DRUG_DETAILS } from '../data/drugDetails';
+import {
+  loadPublishedDrugContent,
+  localDrugContent,
+  type RuntimeDrugContent
+} from '../data/publishedDrugContent';
 import { CLINICAL_TERMS } from '../data/clinicalTerms';
 import { DrugDetailSheet } from './DrugDetailSheet';
 import { BilingualLabel } from './BilingualLabel';
@@ -18,7 +21,21 @@ interface FavoritesScreenProps {
 
 export function FavoritesScreen({ favorites, onToggleFavorite, onExplore }: FavoritesScreenProps) {
   const [selectedDrugId, setSelectedDrugId] = useState<string | null>(null);
-  const drugs = ANESTHESIA_DRUGS.filter((drug) => favorites.has('drug:' + drug.id));
+  // Use the same published content as the drug guide, so drugs added or edited
+  // from the admin panel also appear here (with their images) once saved.
+  const [drugContent, setDrugContent] = useState<RuntimeDrugContent>(() => localDrugContent());
+
+  useEffect(() => {
+    let active = true;
+    void loadPublishedDrugContent().then((content) => {
+      if (active) setDrugContent(content);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const drugs = drugContent.drugs.filter((drug) => favorites.has('drug:' + drug.id));
   const terms = CLINICAL_TERMS.filter((term) => favorites.has('term:' + term.id));
   const total = drugs.length + terms.length;
 
@@ -67,6 +84,23 @@ export function FavoritesScreen({ favorites, onToggleFavorite, onExplore }: Favo
             >
               <button
                 type="button"
+                onClick={() => setSelectedDrugId(drug.id)}
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl text-right outline-none focus-visible:ring-2 focus-visible:ring-[#CCA039]/55"
+              >
+                {drug.classes.includes('inhalational') ? (
+                  <VaporizerIcon size={26} />
+                ) : (
+                  <MedicalSiteIcon name="drugs" size={26} />
+                )}
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate font-black text-[#183149]">{drug.ar}</h3>
+                  <p className="mt-0.5 truncate text-xs text-[#526675]" dir="ltr">{drug.en}</p>
+                  <p className="mt-1 text-[11px] font-bold text-[#315672]">افتح التفاصيل الدوائية</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => onToggleFavorite('drug:' + drug.id)}
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#CCA039]/45 bg-[#CCA039]/12 text-[#9B7420] outline-none focus-visible:ring-2 focus-visible:ring-[#CCA039]/55"
                 aria-label={`إزالة ${drug.ar} من المحفوظات`}
@@ -74,29 +108,20 @@ export function FavoritesScreen({ favorites, onToggleFavorite, onExplore }: Favo
               >
                 <MedicalSiteIcon name="saved" size={25} />
               </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedDrugId(drug.id)}
-                className="flex min-h-11 min-w-0 flex-1 items-center justify-end gap-3 rounded-xl text-right outline-none focus-visible:ring-2 focus-visible:ring-[#CCA039]/55"
-              >
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-black text-[#183149]">{drug.ar}</h3>
-                  <p className="mt-0.5 truncate text-xs text-[#526675]" dir="ltr">{drug.en}</p>
-                  <p className="mt-1 text-[11px] font-bold text-[#315672]">افتح التفاصيل الدوائية</p>
-                </div>
-                {drug.classes.includes('inhalational') ? (
-                  <VaporizerIcon size={26} />
-                ) : (
-                  <MedicalSiteIcon name="drugs" size={26} />
-                )}
-              </button>
             </article>
           ))}
 
           {terms.map((term) => (
             <article key={term.id} className="rounded-[22px] border border-[#DCE5EA] bg-[#F7F9FA] p-3.5">
               <div className="flex items-start gap-3">
+                <div className="flex min-w-0 flex-1 items-start gap-3 text-right">
+                  <MedicalSiteIcon name={term.abbr ? 'abbreviations' : 'terms'} size={26} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-black text-[#183149]">{term.ar}</h3>
+                    <p className="mt-0.5 truncate text-xs text-[#526675]" dir="ltr">{term.abbr ? `${term.abbr} — ${term.en}` : term.en}</p>
+                  </div>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => onToggleFavorite('term:' + term.id)}
@@ -106,14 +131,6 @@ export function FavoritesScreen({ favorites, onToggleFavorite, onExplore }: Favo
                 >
                   <MedicalSiteIcon name="saved" size={25} />
                 </button>
-
-                <div className="flex min-w-0 flex-1 items-start justify-end gap-3 text-right">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-black text-[#183149]">{term.ar}</h3>
-                    <p className="mt-0.5 truncate text-xs text-[#526675]" dir="ltr">{term.abbr ? `${term.abbr} — ${term.en}` : term.en}</p>
-                  </div>
-                  <MedicalSiteIcon name={term.abbr ? 'abbreviations' : 'terms'} size={26} />
-                </div>
               </div>
 
               <p className="mt-3 whitespace-pre-line text-[11px] leading-5 text-[#526675]">
@@ -133,14 +150,15 @@ export function FavoritesScreen({ favorites, onToggleFavorite, onExplore }: Favo
 
       <AnimatePresence>
         {selectedDrugId && (() => {
-          const selectedDrug = ANESTHESIA_DRUGS.find((item) => item.id === selectedDrugId);
-          const detail = DRUG_DETAILS[selectedDrugId];
+          const selectedDrug = drugContent.drugs.find((item) => item.id === selectedDrugId);
+          const detail = drugContent.details[selectedDrugId];
           if (!selectedDrug || !detail) return null;
 
           return (
             <DrugDetailSheet
               drug={selectedDrug}
               detail={detail}
+              media={drugContent.mediaByDrug[selectedDrugId] ?? []}
               onClose={() => setSelectedDrugId(null)}
             />
           );
