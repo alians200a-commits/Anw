@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { BadgeInfo, X } from 'lucide-react';
 import { useModalSheetA11y } from '../hooks/useModalSheetA11y';
+import { FEATURES } from '../config/features';
 
 interface AboutSheetProps {
   onClose: () => void;
@@ -79,6 +80,7 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
             </div>
           </section>
 
+          {FEATURES.iconCredits && (
           <details className="rounded-xl border border-[#E0E7EC] bg-white px-3 py-2 text-[11px] text-[#526675]">
             <summary className="cursor-pointer font-bold text-[#315672]">حقوق الأيقونات المتحركة وذكر المصدر</summary>
             <p className="mt-2 leading-5">الأيقونات المجانية من Flaticon، وجميع حقوقها لمصمميها؛ الروابط التالية للائتمان طبقًا لشروط الاستخدام.</p>
@@ -92,6 +94,7 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
               <a href="https://www.flaticon.com/free-animated-icon/anesthesia_19009171" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">أيقونة التخدير</a>
             </div>
           </details>
+          )}
         </div>
       </div>
     </div>

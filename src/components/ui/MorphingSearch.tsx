@@ -354,7 +354,7 @@ export function MorphingSearch({
           layoutId="daleeli-morph-search"
           type="button"
           onClick={openSearch}
-          className="group flex min-h-12 w-full touch-manipulation items-center gap-3 rounded-[16px] border border-[#DCE4EA] bg-white px-3.5 text-right shadow-[0_3px_12px_rgba(10,32,55,0.05)] outline-none focus-visible:ring-2 focus-visible:ring-[#CCA039]/60 focus-visible:ring-offset-2"
+          className="group flex min-h-12 w-full touch-manipulation items-center gap-3 rounded-[16px] border border-[#DCE4EA] bg-white px-3.5 text-right shadow-[0_3px_12px_rgba(10,32,55,0.05)] outline-none focus-visible:ring-2 focus-visible:ring-[#CCA039]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2037]"
           transition={shortTransition}
         >
           <AnimatedIcon variant="pulse" className="shrink-0 text-[#B58B2A]">
