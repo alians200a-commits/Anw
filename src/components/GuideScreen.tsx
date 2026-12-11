@@ -116,7 +116,7 @@ export function GuideScreen({
           </div>
         </div>
 
-        <div className="border-t border-[#E2E9EE] bg-white/65 px-3 py-2.5">
+        <div className="border-t border-[#E2E9EE] bg-white/65 px-3 py-2.5 lg:hidden">
           <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="flex min-w-max gap-2">
               {quickSections.map((id) => {
