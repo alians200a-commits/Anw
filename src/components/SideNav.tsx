@@ -4,6 +4,7 @@ import { useModalSheetA11y } from '../hooks/useModalSheetA11y';
 import { FlaticonEducationIcon } from './ui/FlaticonEducationIcon';
 import { MedicalSiteIcon, type MedicalSiteIconName } from './ui/MedicalSiteIcon';
 import type { GuideSection } from './GuideScreen';
+import { FEATURES } from '../config/features';
 
 /** Every place the side panel can take the reader. */
 export type NavTarget =
@@ -48,28 +49,35 @@ function NavItem({
   icon,
   label,
   trailing,
+  disabled = false,
   onClick
 }: {
   active: boolean;
   icon: ReactNode;
   label: string;
   trailing?: ReactNode;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-current={active ? 'page' : undefined}
       className={
         'relative flex min-h-11 w-full items-center gap-3 rounded-[14px] px-3 text-right text-[12px] font-black outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#CCA039]/60 ' +
-        (active ? 'bg-[#F7F9FA] text-[#8A6426]' : 'text-[#183149] hover:bg-[#F7F9FA] active:bg-[#F3F6F8]')
+        (disabled
+          ? 'cursor-default text-[#8A97A1]'
+          : active
+            ? 'bg-[#F7F9FA] text-[#8A6426]'
+            : 'text-[#183149] hover:bg-[#F7F9FA] active:bg-[#F3F6F8]')
       }
     >
       {active ? (
         <span aria-hidden="true" className="absolute inset-y-2 right-0 w-1 rounded-full bg-[#D9A441]" />
       ) : null}
-      <span className="grid h-8 w-8 shrink-0 place-items-center">{icon}</span>
+      <span className={'grid h-8 w-8 shrink-0 place-items-center' + (disabled ? ' opacity-45 grayscale' : '')}>{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {trailing}
     </button>
@@ -109,6 +117,14 @@ export function SideNavLinks({ location, favoritesCount, onNavigate, onOpenAbout
           active={location === 'games'}
           icon={<MedicalSiteIcon name="learn" size={24} play={location === 'games'} />}
           label="المحاكاة والألعاب"
+          disabled={!FEATURES.simulation}
+          trailing={
+            FEATURES.simulation ? null : (
+              <span className="rounded-full border border-[#EAD9B4] bg-[#FBF5E8] px-2 py-0.5 text-[10px] font-black text-[#8A6426]">
+                قريباً
+              </span>
+            )
+          }
           onClick={() => onNavigate({ kind: 'games' })}
         />
         <NavItem

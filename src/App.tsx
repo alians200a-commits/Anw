@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { FEATURES } from './config/features';
 import { MotionConfig } from 'motion/react';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { AboutSheet } from './components/AboutSheet';
@@ -71,6 +72,8 @@ export default function App() {
   }, [menuOpen]);
 
   const handleTabChange = (tab: AppTab) => {
+    // The simulation is switched off for now (it shows «قريباً»).
+    if (tab === 'games' && !FEATURES.simulation) return;
     setEducationOpen(false);
     if (tab === 'guide' && activeTab !== 'guide') {
       setGuideQuery('');
@@ -153,7 +156,7 @@ export default function App() {
         initialQuery={guideQuery}
       />
     );
-  } else if (activeTab === 'games') {
+  } else if (activeTab === 'games' && FEATURES.simulation) {
     screen = <GamesHub />;
   } else if (activeTab === 'favorites') {
     screen = (
@@ -169,8 +172,6 @@ export default function App() {
         openGuide={openGuide}
         onOpenGames={() => handleTabChange('games')}
         onOpenEducation={() => { setEducationOpen(true); window.scrollTo({ top: 0, behavior: 'auto' }); }}
-        onOpenFavorites={() => handleTabChange('favorites')}
-        favoritesCount={favorites.size}
       />
     );
   }
