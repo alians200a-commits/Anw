@@ -11,8 +11,8 @@ const requireText = (file, pattern, message) => {
 // AI-generated code must fail closed around the most important boundaries.
 requireText('src/admin/adminTypes.ts', /export type AdminRole = 'owner' \| 'admin';/, 'admin roles must remain owner/admin only');
 requireText('src/main.tsx', /<AppErrorBoundary>/, 'root error boundary is required');
-requireText('src/lib/supabase.ts', /sb_secret_/, 'browser client must reject Supabase secret keys');
-requireText('src/lib/supabase.ts', /service\[_-\]\?role/, 'browser client must reject service-role keys');
+requireText('src/lib/supabaseConfig.ts', /sb_secret_/, 'browser client must reject Supabase secret keys');
+requireText('src/lib/supabaseConfig.ts', /service\[_-\]\?role/, 'browser client must reject service-role keys');
 
 for (const file of [
   'src/data/publishedDrugContent.ts',

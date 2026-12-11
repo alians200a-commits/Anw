@@ -254,10 +254,15 @@ export default function AdminAppV3() {
   const archiveItem = async (item: ContentRow) => {
     if (!window.confirm(`حذف «${item.title_ar || item.title_en || item.slug}» من العرض؟ سيبقى محفوظًا في سجل التعديلات.`)) return;
     setBusyId(item.id); setNotice(''); setError('');
-    const { error: archiveError } = await supabase.from('content_items').update({ status: 'archived' }).eq('id', item.id).eq('version', item.version);
-    if (archiveError) setError(archiveError.message);
-    else { setNotice('تم حذف العنصر من العرض مع الاحتفاظ بسجل التعديل.'); await loadAdminState(); }
-    setBusyId(null);
+    try {
+      // Same stale-version guard as publishApproved: if another admin changed the
+      // item first, the update matches 0 rows and must not report success.
+      const { data, error: archiveError } = await supabase.from('content_items').update({ status: 'archived' }).eq('id', item.id).eq('version', item.version).select('id');
+      if (archiveError) throw archiveError;
+      if (!data || data.length !== 1) throw new Error('العنصر تغيّر من مستخدم آخر. حدّث الصفحة قبل الحذف.');
+      setNotice('تم حذف العنصر من العرض مع الاحتفاظ بسجل التعديل.'); await loadAdminState();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : 'تعذر حذف العنصر.'); }
+    finally { setBusyId(null); }
   };
 
   if (!authReady) return <div className="flex min-h-screen items-center justify-center bg-[#07182c] text-sm font-bold text-white">جاري تحميل لوحة الإدارة…</div>;

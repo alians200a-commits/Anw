@@ -274,7 +274,6 @@ function ActionSheet({
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#B8C7D2]" />
         <div className="mb-3 flex items-center justify-between gap-3">
-          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[#D8E2E9] bg-[#F7F9FA] text-[#526675]" aria-label="إغلاق"><X size={17} /></button>
           <div className="flex items-center gap-2 text-right">
             <div>
               <p className="text-[10px] font-bold text-[#7A8995]">اختَر الإجراء</p>
@@ -282,6 +281,7 @@ function ActionSheet({
             </div>
             <span className="grid h-10 w-10 place-items-center rounded-[12px] border border-[#D7E2E9] bg-[#EEF3F6] text-[#315672]"><GroupIcon group={group} size={21} /></span>
           </div>
+          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full border border-[#D8E2E9] bg-[#F7F9FA] text-[#526675]" aria-label="إغلاق"><X size={17} /></button>
         </div>
 
         {actions.length === 0 ? (
@@ -299,12 +299,12 @@ function ActionSheet({
                   className={'w-full rounded-[16px] border px-3.5 py-3 text-right outline-none ' + (used ? 'border-[#DCE5EA] bg-[#F3F6F8] opacity-60' : 'border-[#D7E2E9] bg-white active:bg-[#F3F6F8] focus-visible:ring-2 focus-visible:ring-[#D9A441]/45')}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="mt-0.5 shrink-0 rounded-full bg-[#EEF3F6] px-2 py-1 text-[9px] font-black text-[#526675]">{used ? 'تم' : `+${action.score}`}</span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[12px] font-black text-[#183149]">{action.labelAr}</div>
                       {action.labelEn ? <div className="mt-0.5 text-[9px] font-bold text-[#7A8995]" dir="ltr">{action.labelEn}</div> : null}
                       <p className="mt-1.5 text-[10px] font-semibold leading-5 text-[#5F7280]">{action.detail}</p>
                     </div>
+                    <span className="mt-0.5 shrink-0 rounded-full bg-[#EEF3F6] px-2 py-1 text-[9px] font-black text-[#526675]">{used ? 'تم' : `+${action.score}`}</span>
                   </div>
                 </button>
               );
@@ -462,7 +462,7 @@ export function AnesthesiaRescueGame({ onExit }: { onExit: () => void }) {
                     {unlocked ? <span className="text-lg font-black">{index + 1}</span> : <LockKeyhole size={20} />}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center gap-2">
                       <span className={'rounded-full border px-2 py-1 text-[9px] font-black ' + difficultyClass(item)}>{item.difficultyAr}</span>
                       <span className="text-[9px] font-bold text-[#7A8995]">{item.actions.length} تدخلات محتملة</span>
                     </div>
@@ -479,11 +479,11 @@ export function AnesthesiaRescueGame({ onExit }: { onExit: () => void }) {
 
         <section className="rounded-[18px] border border-[#DCE5EA] bg-[#F8FAFB] p-3.5 text-right">
           <div className="flex items-center justify-between gap-3">
-            <span className={'rounded-full border px-2.5 py-1 text-[9px] font-black ' + difficultyClass(scenario)}>{scenario.difficultyAr}</span>
             <div>
               <h3 className="text-[12px] font-black text-[#183149]">{scenario.titleAr}</h3>
               <p className="mt-1 text-[9px] font-semibold text-[#7A8995]">الوقت المتوقع ~{scenario.estimatedSeconds} ثانية</p>
             </div>
+            <span className={'rounded-full border px-2.5 py-1 text-[9px] font-black ' + difficultyClass(scenario)}>{scenario.difficultyAr}</span>
           </div>
         </section>
 
@@ -530,9 +530,9 @@ export function AnesthesiaRescueGame({ onExit }: { onExit: () => void }) {
           <h3 className="text-[12px] font-black text-[#183149]">ليش هذي المرحلة علمياً؟</h3>
           <div className="mt-2 space-y-2">
             {scenario.learningObjectives.map((item) => (
-              <div key={item} className="flex items-start justify-end gap-2 text-[10px] font-semibold leading-5 text-[#526675]">
-                <span className="flex-1 text-right">{item}</span>
+              <div key={item} className="flex items-start gap-2 text-[10px] font-semibold leading-5 text-[#526675]">
                 <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#2F7A55]" />
+                <span className="flex-1 text-right">{item}</span>
               </div>
             ))}
           </div>
@@ -555,9 +555,9 @@ export function AnesthesiaRescueGame({ onExit }: { onExit: () => void }) {
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6">
         <button type="button" onClick={onExit} className="inline-flex min-h-9 items-center gap-1 text-[10px] font-black text-[#526675]"><ArrowRight size={15} /> خروج</button>
         <div className="min-w-0 text-right">
-          <div className="flex items-center justify-end gap-2">
-            <span className={'rounded-full border px-2 py-1 text-[8px] font-black ' + difficultyClass(scenario)}>{scenario.difficultyAr}</span>
+          <div className="flex items-center gap-2">
             <p className="truncate text-[12px] font-black text-[#183149]">{scenario.titleAr}</p>
+            <span className={'rounded-full border px-2 py-1 text-[8px] font-black ' + difficultyClass(scenario)}>{scenario.difficultyAr}</span>
           </div>
           <p className="mt-0.5 text-[9px] font-bold text-[#7A8995]">المرحلة {scenarioIndex + 1}/3 • Score {score}</p>
         </div>
@@ -567,7 +567,8 @@ export function AnesthesiaRescueGame({ onExit }: { onExit: () => void }) {
       <PatientMonitor scenario={scenario} vitals={vitals} elapsed={elapsed} stage={stage} />
 
       <section className={'mx-3 rounded-[18px] border px-3.5 py-3 text-right sm:mx-6 ' + (unstable ? 'border-[#E8C3BD] bg-[#FFF4F2]' : 'border-[#DCE5EA] bg-[#F8FAFB]')}>
-        <div className="flex items-start justify-end gap-2.5">
+        <div className="flex items-start gap-2.5">
+          <span className={'grid h-9 w-9 shrink-0 place-items-center rounded-[11px] ' + (unstable ? 'bg-[#B34A3C]/10 text-[#B34A3C]' : 'bg-[#315672]/10 text-[#315672]')}>{unstable ? <AlertTriangle size={19} /> : <HeartPulse size={19} />}</span>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-black text-[#183149]">
               {stage === 'baseline' && 'راقب قبل الحدث'}
@@ -583,7 +584,6 @@ export function AnesthesiaRescueGame({ onExit }: { onExit: () => void }) {
               </div>
             ) : null}
           </div>
-          <span className={'grid h-9 w-9 shrink-0 place-items-center rounded-[11px] ' + (unstable ? 'bg-[#B34A3C]/10 text-[#B34A3C]' : 'bg-[#315672]/10 text-[#315672]')}>{unstable ? <AlertTriangle size={19} /> : <HeartPulse size={19} />}</span>
         </div>
       </section>
 

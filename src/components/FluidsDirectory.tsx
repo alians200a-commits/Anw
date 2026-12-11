@@ -59,9 +59,9 @@ function FluidList({ title, items, tone, media = [] }: { title: string; items: s
   const body = (
     <div className="space-y-2.5">
       {items.map((text, index) => (
-        <div key={index} className="flex items-start justify-end gap-2.5">
-          <p className="flex-1 text-right text-[11.5px] leading-[1.8] text-[#526675]">{text}</p>
+        <div key={index} className="flex items-start gap-2.5">
           <span className={'mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full ' + dot} />
+          <p className="flex-1 text-right text-[11.5px] leading-[1.8] text-[#526675]">{text}</p>
         </div>
       ))}
       <MediaGrid items={media} />
@@ -80,11 +80,11 @@ function FluidList({ title, items, tone, media = [] }: { title: string; items: s
   return (
     <details className={'group rounded-[18px] border px-3.5 py-3 ' + box}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
-        <CaretDown size={15} weight="bold" className="text-[#526F85] transition group-open:rotate-180" />
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-[#EEF3F6] px-2 py-0.5 text-[10px] font-black text-[#5F7280]">{items.length}</span>
           <BilingualLabel label={title} className={'text-[11px] font-black ' + titleClass} />
         </div>
+        <CaretDown size={15} weight="bold" className="text-[#526F85] transition group-open:rotate-180" />
       </summary>
       <div className="mt-3 border-t border-black/[0.05] pt-3">{body}</div>
     </details>
@@ -107,17 +107,17 @@ export function FluidSheet({ item, media = [], onClose }: { item: IntravenousFlu
         <div className="sticky top-0 z-10 border-b border-[#DDE5EA] bg-white px-4 pb-3.5 pt-3">
           <div className="mx-auto mb-3 h-1 w-11 rounded-full bg-[#B7C5CE]" />
           <div className="flex items-start justify-between gap-3">
-            <button type="button" onClick={onClose} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#D6E1EA] bg-[#F7F9FA] text-[#526675] outline-none active:bg-[#EEF3F6] focus-visible:ring-2 focus-visible:ring-[#CCA039]/55" aria-label="إغلاق"><X size={17} weight="bold" /></button>
-            <div className="flex min-w-0 flex-1 items-start justify-end gap-3">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <span className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-[20px] border border-[#D7E2E9] bg-[linear-gradient(145deg,#F8FBFC,#EEF4F7)] text-[#315672]">
+                {cover ? <img src={cover.url} alt={cover.alt || item.nameAr} decoding="async" className="h-full w-full bg-white object-contain" /> : <MedicalSiteIcon name="fluids" size={34} />}
+              </span>
               <div className="min-w-0 flex-1 text-right">
                 <span className="inline-flex rounded-full border border-[#DCE5EA] bg-[#EEF3F6] px-2.5 py-1 text-[10px] font-black text-[#405E75]">{item.categoryAr}</span>
                 <h3 className="mt-2 truncate text-[21px] font-black leading-7 text-[#183149]">{item.nameAr}</h3>
                 <p className="mt-0.5 truncate text-[13px] font-bold text-[#526675]" dir="ltr">{item.nameEn}</p>
               </div>
-              <span className="grid h-[72px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-[20px] border border-[#D7E2E9] bg-[linear-gradient(145deg,#F8FBFC,#EEF4F7)] text-[#315672]">
-                {cover ? <img src={cover.url} alt={cover.alt || item.nameAr} decoding="async" className="h-full w-full bg-white object-contain" /> : <MedicalSiteIcon name="fluids" size={34} />}
-              </span>
             </div>
+            <button type="button" onClick={onClose} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#D6E1EA] bg-[#F7F9FA] text-[#526675] outline-none active:bg-[#EEF3F6] focus-visible:ring-2 focus-visible:ring-[#CCA039]/55" aria-label="إغلاق"><X size={17} weight="bold" /></button>
           </div>
         </div>
 
@@ -142,9 +142,9 @@ export function FluidSheet({ item, media = [], onClose }: { item: IntravenousFlu
 
           {item.clinicalNote && (
             <section className="rounded-[18px] border border-[#E8DFC9] bg-[#FFF9EE] px-3.5 py-3.5">
-              <div className="flex items-center justify-end gap-2">
-                <BilingualLabel label="ملاحظة سريرية | Clinical note" className="text-[11px] font-black text-[#8A6426]" />
+              <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#D9A441]" />
+                <BilingualLabel label="ملاحظة سريرية | Clinical note" className="text-[11px] font-black text-[#8A6426]" />
               </div>
               <p className="mt-2 text-[11.5px] leading-[1.8] text-[#5B5142]"><MixedDirectionText text={item.clinicalNote} /></p>
               <MediaGrid items={clinicalMedia} />
@@ -178,13 +178,25 @@ export function FluidsDirectory({ initialQuery = '' }: { initialQuery?: string }
     return () => { active = false; };
   }, []);
 
+  // Reset search/filter only for a new incoming query, not when published
+  // content finishes loading (that used to wipe what the user typed).
+  const autoOpenedQuery = useRef<string | null>(null);
   useEffect(() => {
     setQuery(initialQuery);
+    autoOpenedQuery.current = null;
+    if (initialQuery.trim()) setCategory('all');
+    else setSelectedId(null);
+  }, [initialQuery]);
+
+  // Open the exact match once per incoming query.
+  useEffect(() => {
     const normalized = initialQuery.trim().toLowerCase();
-    if (normalized) setCategory('all');
-    if (!normalized) { setSelectedId(null); return; }
+    if (!normalized || autoOpenedQuery.current === normalized) return;
     const exact = fluidContent.items.find((item) => item.nameEn.toLowerCase() === normalized || item.nameAr.toLowerCase() === normalized);
-    if (exact) setSelectedId(exact.id);
+    if (exact) {
+      autoOpenedQuery.current = normalized;
+      setSelectedId(exact.id);
+    }
   }, [initialQuery, fluidContent.items]);
 
   const currentCategory = FLUID_FILTERS.find((item) => item.id === category)?.label ?? 'الكل';
@@ -221,8 +233,8 @@ export function FluidsDirectory({ initialQuery = '' }: { initialQuery?: string }
         </div>
 
         <div className="mt-2.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#66737F]">
-          {(query || category !== 'all') ? <button type="button" onClick={clearFilters} className="rounded-full px-2 py-1 text-[#8A6426] active:bg-[#F2E9D5]">مسح التصفية</button> : <span />}
           <span>عرض {filtered.length} من {fluidContent.items.length}</span>
+          {(query || category !== 'all') ? <button type="button" onClick={clearFilters} className="rounded-full px-2 py-1 text-[#8A6426] active:bg-[#F2E9D5]">مسح التصفية</button> : <span />}
         </div>
       </section>
 
@@ -232,9 +244,9 @@ export function FluidsDirectory({ initialQuery = '' }: { initialQuery?: string }
           return (
             <motion.button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className="w-full rounded-[20px] border border-[#DCE5EA] bg-white px-3.5 py-3 text-right shadow-[0_5px_16px_rgba(16,45,79,0.045)] outline-none active:bg-[#F8FAFB] focus-visible:ring-2 focus-visible:ring-[#CCA039]/55">
               <div className="flex items-start justify-between gap-3">
-                <span className="shrink-0 rounded-full bg-[#EEF3F6] px-2.5 py-1 text-[11px] font-black text-[#405E75]">{item.categoryAr}</span>
-                <div className="min-w-0 flex-1"><h3 className="text-[13px] font-black text-[#183149]">{item.nameAr}</h3><p className="mt-0.5 truncate text-[11px] font-bold text-[#526675]" dir="ltr">{item.nameEn}</p></div>
                 <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[12px] border border-[#D7E2E9] bg-[#F4F7F9]">{cover ? <img src={cover.url} alt={cover.alt || item.nameAr} decoding="async" className="h-full w-full object-contain" /> : <MedicalSiteIcon name="fluids" size={22} />}</span>
+                <div className="min-w-0 flex-1"><h3 className="text-[13px] font-black text-[#183149]">{item.nameAr}</h3><p className="mt-0.5 truncate text-[11px] font-bold text-[#526675]" dir="ltr">{item.nameEn}</p></div>
+                <span className="shrink-0 rounded-full bg-[#EEF3F6] px-2.5 py-1 text-[11px] font-black text-[#405E75]">{item.categoryAr}</span>
               </div>
               <div className="mt-2 flex items-center justify-between border-t border-[#DDE6EB] pt-2"><span className="text-[11px] text-[#5F7280]">تركيب • استخدام • محاذير</span><MedicalSiteIcon name="fluids" size={18} /></div>
             </motion.button>

@@ -1,6 +1,6 @@
 import { ANESTHESIA_DRUGS, type AnesthesiaDrug } from './drugs';
 import { DRUG_DETAILS, type DrugDetail } from './drugDetails';
-import { supabase } from '../lib/supabase';
+import { getPublicSupabase, publicSupabaseConfigError } from '../lib/publicSupabase';
 import type { ContentMediaItem } from '../types/contentMedia';
 import { isSafePublishedMediaUrl, isSafeStoragePath } from '../utils/security';
 import { reportRuntimeIssue } from '../utils/runtimeDiagnostics';
@@ -81,6 +81,12 @@ export async function loadPublishedDrugContent(): Promise<RuntimeDrugContent> {
   const fallback = localDrugContent();
 
   try {
+    const supabase = getPublicSupabase();
+    if (!supabase) {
+      reportRuntimeIssue('published-drugs', new Error(publicSupabaseConfigError() ?? 'Supabase is not configured.'));
+      return fallback;
+    }
+
     const { data, error } = await supabase
       .from('published_content_items')
       .select('slug,payload')

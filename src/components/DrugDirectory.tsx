@@ -12,7 +12,7 @@ import {
 } from '../data/publishedDrugContent';
 import { DrugDetailSheet } from './DrugDetailSheet';
 import { MixedDirectionText } from './MixedDirectionText';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { playPronunciation } from '../utils/speech';
 import {
   NotificationStackMenu,
@@ -95,14 +95,20 @@ export function DrugDirectory({
     setClassification(normalizeClassification(initialClassification));
   }, [initialClassification]);
 
+  // Reset the search only when the caller asks for a new query. Published
+  // content arriving later must not wipe what the user typed meanwhile.
+  const autoOpenedQuery = useRef<string | null>(null);
   useEffect(() => {
     setQuery(initialQuery);
+    autoOpenedQuery.current = null;
+    if (!initialQuery.trim()) setSelectedDrugId(null);
+  }, [initialQuery]);
 
+  // Open the exact match once per incoming query, so a sheet the user closed
+  // is not reopened when published content finishes loading.
+  useEffect(() => {
     const normalized = initialQuery.trim().toLowerCase();
-    if (!normalized) {
-      setSelectedDrugId(null);
-      return;
-    }
+    if (!normalized || autoOpenedQuery.current === normalized) return;
 
     const exact = drugContent.drugs.find(
       (drug) =>
@@ -110,7 +116,10 @@ export function DrugDirectory({
         drug.ar.toLowerCase() === normalized
     );
 
-    if (exact && drugContent.details[exact.id]) setSelectedDrugId(exact.id);
+    if (exact && drugContent.details[exact.id]) {
+      autoOpenedQuery.current = normalized;
+      setSelectedDrugId(exact.id);
+    }
   }, [initialQuery, drugContent]);
 
   const filtered = useMemo(() => {
@@ -194,12 +203,12 @@ export function DrugDirectory({
         </div>
 
         <div className="mt-2.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#66737F]">
+          <span>عرض {filtered.length} من {drugContent.drugs.length}</span>
           {(query || classification !== 'all') ? (
             <button type="button" onClick={clearFilters} className="rounded-full px-2 py-1 text-[#8A6426] outline-none active:bg-[#F2E9D5] focus-visible:ring-2 focus-visible:ring-[#CCA039]/45">
               مسح التصفية
             </button>
           ) : <span />}
-          <span>عرض {filtered.length} من {drugContent.drugs.length}</span>
         </div>
       </section>
 
@@ -221,7 +230,33 @@ export function DrugDirectory({
               key={drug.id}
               className="rounded-[20px] border border-[#DCE5EA] bg-white p-3.5 shadow-[0_5px_16px_rgba(16,45,79,0.045)]"
             >
+              {/* Reading order (RTL): drug icon → name → actions at the row end */}
               <div className="flex items-start gap-2.5">
+                <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[13px] border border-[#D7E2E9] bg-[#F4F7F9] text-[#315672]">
+                  {coverImage ? (
+                    <img
+                      src={coverImage.url}
+                      alt={coverImage.alt || drug.ar}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full bg-white object-contain"
+                    />
+                  ) : isInhalational ? (
+                    <VaporizerIcon size={26} />
+                  ) : (
+                    <MedicalSiteIcon name={iconForDrug(drug.classes)} size={26} />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 overflow-hidden text-right">
+                  <h3 className="truncate whitespace-nowrap text-[13px] font-black leading-5 text-[#183149]">{drug.ar}</h3>
+                  <p className="mt-0.5 truncate whitespace-nowrap text-[12px] font-bold leading-5 text-[#526675]" dir="ltr">{drug.en}</p>
+                  <span
+                    className="mt-1.5 block max-w-full truncate whitespace-nowrap rounded-full bg-[#EEF3F6] px-2.5 py-1 text-[10.5px] font-bold leading-4 text-[#405E75]"
+                    title={classLabel}
+                  >
+                    {classLabel}
+                  </span>
+                </div>
                 <div className="flex shrink-0 gap-1.5">
                   <button
                     type="button"
@@ -246,34 +281,6 @@ export function DrugDirectory({
                   >
                     <MedicalSiteIcon name="saved" play={isFavorite} size={23} />
                   </button>
-                </div>
-
-                <div className="flex min-w-0 flex-1 items-start justify-end gap-2.5 text-right">
-                  <div className="min-w-0 flex-1 overflow-hidden">
-                    <h3 className="truncate whitespace-nowrap text-[13px] font-black leading-5 text-[#183149]">{drug.ar}</h3>
-                    <p className="mt-0.5 truncate whitespace-nowrap text-[12px] font-bold leading-5 text-[#526675]" dir="ltr">{drug.en}</p>
-                    <span
-                      className="mt-1.5 block max-w-full truncate whitespace-nowrap rounded-full bg-[#EEF3F6] px-2.5 py-1 text-[10.5px] font-bold leading-4 text-[#405E75]"
-                      title={classLabel}
-                    >
-                      {classLabel}
-                    </span>
-                  </div>
-                  <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[13px] border border-[#D7E2E9] bg-[#F4F7F9] text-[#315672]">
-                    {coverImage ? (
-                      <img
-                        src={coverImage.url}
-                        alt={coverImage.alt || drug.ar}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full bg-white object-contain"
-                      />
-                    ) : isInhalational ? (
-                      <VaporizerIcon size={26} />
-                    ) : (
-                      <MedicalSiteIcon name={iconForDrug(drug.classes)} size={26} />
-                    )}
-                  </div>
                 </div>
               </div>
 

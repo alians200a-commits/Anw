@@ -46,8 +46,8 @@ export function AbbreviationsDirectory({ favorites, onToggleFavorite, initialQue
           />
         </div>
         <div className="mt-2.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#66737F]">
-          {query ? <button type="button" onClick={() => setQuery('')} className="touch-manipulation rounded-full px-2 py-1 text-[#8A6426] active:bg-[#F2E9D5]">مسح البحث</button> : <span />}
           <span className="whitespace-nowrap">عرض {filtered.length} من {allAbbreviations.length}</span>
+          {query ? <button type="button" onClick={() => setQuery('')} className="touch-manipulation rounded-full px-2 py-1 text-[#8A6426] active:bg-[#F2E9D5]">مسح البحث</button> : <span />}
         </div>
       </section>
 
@@ -58,6 +58,19 @@ export function AbbreviationsDirectory({ favorites, onToggleFavorite, initialQue
           return (
             <article key={term.id} className="rounded-[20px] border border-[#DCE5EA] bg-white p-3.5 shadow-[0_5px_16px_rgba(16,45,79,0.045)] max-[360px]:p-3">
               <div className="flex min-w-0 items-start gap-3 max-[360px]:gap-2">
+                <div className="min-w-0 flex-1 overflow-hidden text-right">
+                  <h3 className="truncate whitespace-nowrap text-sm font-black text-[#183149]" title={term.ar}>{term.ar}</h3>
+                  <p className="mt-1 truncate whitespace-nowrap text-xs font-bold text-[#315672]" dir="ltr" title={`${term.abbr ?? ''} — ${term.en}`}>
+                    {term.abbr} — {term.en}
+                  </p>
+                  <p className="mt-2 text-[11px] leading-5 text-[#526675]"><MixedDirectionText text={term.definition} /></p>
+                  {term.clinicalNote && (
+                    <div className="mt-2 rounded-[12px] border-r-2 border-[#315672]/50 bg-[#F8FAFB] px-2.5 py-2">
+                      <BilingualLabel label="ملاحظة تخديرية | Clinical note" className="text-[11px] font-black text-[#315672]" />
+                      <p className="mt-1 text-[11px] leading-5 text-[#5B6770]"><MixedDirectionText text={term.clinicalNote} /></p>
+                    </div>
+                  )}
+                </div>
                 <div className="flex shrink-0 gap-1">
                   <button
                     type="button"
@@ -82,20 +95,6 @@ export function AbbreviationsDirectory({ favorites, onToggleFavorite, initialQue
                   >
                     <MedicalSiteIcon name="saved" play={isFavorite} size={22} />
                   </button>
-                </div>
-
-                <div className="min-w-0 flex-1 overflow-hidden text-right">
-                  <h3 className="truncate whitespace-nowrap text-sm font-black text-[#183149]" title={term.ar}>{term.ar}</h3>
-                  <p className="mt-1 truncate whitespace-nowrap text-xs font-bold text-[#315672]" dir="ltr" title={`${term.abbr ?? ''} — ${term.en}`}>
-                    {term.abbr} — {term.en}
-                  </p>
-                  <p className="mt-2 text-[11px] leading-5 text-[#526675]"><MixedDirectionText text={term.definition} /></p>
-                  {term.clinicalNote && (
-                    <div className="mt-2 rounded-[12px] border-r-2 border-[#315672]/50 bg-[#F8FAFB] px-2.5 py-2">
-                      <BilingualLabel label="ملاحظة تخديرية | Clinical note" className="text-[11px] font-black text-[#315672]" />
-                      <p className="mt-1 text-[11px] leading-5 text-[#5B6770]"><MixedDirectionText text={term.clinicalNote} /></p>
-                    </div>
-                  )}
                 </div>
               </div>
             </article>

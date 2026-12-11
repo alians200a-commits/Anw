@@ -101,13 +101,13 @@ export function GamesHub() {
 
       <section className="rounded-[22px] border border-[#DCE5EA] bg-[#F8FAFB] p-3.5 max-[360px]:p-3">
         <div className="mb-3 flex items-center justify-between gap-3 max-[360px]:gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[9px] font-black text-[#526675]">
-            <ShieldCheck size={13} /> 3 مراحل
-          </span>
           <div className="min-w-0 text-right">
             <h3 className="truncate text-[13px] font-black text-[#183149]">مسار المحاكاة</h3>
             <p className="mt-0.5 line-clamp-2 text-[9px] font-semibold text-[#7A8995]">كل مرحلة تضيف تداخلات أكثر وتعطي تلميحات أقل.</p>
           </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[9px] font-black text-[#526675]">
+            <ShieldCheck size={13} /> 3 مراحل
+          </span>
         </div>
 
         <div className="space-y-2">
@@ -118,9 +118,9 @@ export function GamesHub() {
                   {index + 1}
                 </div>
                 <div className="min-w-0 flex-1 text-right">
-                  <div className="flex min-w-0 items-center justify-end gap-2">
-                    <span className="truncate text-[9px] font-bold opacity-75">{level.subtitle}</span>
+                  <div className="flex min-w-0 items-center gap-2">
                     <h4 className="shrink-0 text-[13px] font-black">{level.title}</h4>
+                    <span className="truncate text-[9px] font-bold opacity-75">{level.subtitle}</span>
                   </div>
                   <p className="mt-1.5 text-[10px] font-semibold leading-5 text-[#526675]">{level.detail}</p>
                 </div>
@@ -150,8 +150,8 @@ export function GamesHub() {
 
       <section>
         <div className="mb-2.5 flex items-center justify-between px-1">
-          <span className="text-[10px] font-bold text-[#8A97A1]">قريباً</span>
           <h3 className="text-[13px] font-black text-[#183149]">ألعاب ومحاكاة إضافية</h3>
+          <span className="text-[10px] font-bold text-[#8A97A1]">قريباً</span>
         </div>
 
         <div className="space-y-2">
@@ -173,13 +173,13 @@ export function GamesHub() {
       </section>
 
       <section className="rounded-[20px] border border-[#DCE5EA] bg-white p-4 text-right max-[360px]:p-3">
-        <div className="flex items-center justify-end gap-3 max-[360px]:gap-2">
-          <div className="min-w-0">
-            <h3 className="text-[12px] font-black text-[#183149]">تعلم بالقرار، مو بالحفظ فقط</h3>
-            <p className="mt-1 text-[10px] font-semibold leading-5 text-[#5F7280]">التقييم يعتمد على ترتيب التدخلات، الاستجابة للمونيتور، وإعادة التقييم بعد كل خطوة.</p>
-          </div>
+        <div className="flex items-center gap-3 max-[360px]:gap-2">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-[#E8EEF3] text-[#315672] max-[360px]:h-10 max-[360px]:w-10">
             <MedicalSiteIcon name="learn" size={26} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[12px] font-black text-[#183149]">تعلم بالقرار، مو بالحفظ فقط</h3>
+            <p className="mt-1 text-[10px] font-semibold leading-5 text-[#5F7280]">التقييم يعتمد على ترتيب التدخلات، الاستجابة للمونيتور، وإعادة التقييم بعد كل خطوة.</p>
           </div>
         </div>
       </section>

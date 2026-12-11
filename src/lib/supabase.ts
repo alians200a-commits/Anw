@@ -1,28 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
+import { readSupabaseConfig } from './supabaseConfig';
 
-const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
-const supabasePublishableKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim();
-
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error('Supabase environment variables are missing. Configure VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the hosting environment.');
+// Strict client for the admin area only: a misconfigured deployment must fail
+// loudly there. The public app uses ./publicSupabase, which falls back to the
+// bundled local content instead of crashing the whole site.
+const config = readSupabaseConfig();
+if (!config.ok) {
+  throw new Error(config.error);
 }
 
-let parsedUrl: URL;
-try {
-  parsedUrl = new URL(supabaseUrl);
-} catch {
-  throw new Error('VITE_SUPABASE_URL is not a valid URL.');
-}
-
-if (parsedUrl.protocol !== 'https:' || !parsedUrl.hostname.endsWith('.supabase.co')) {
-  throw new Error('VITE_SUPABASE_URL must use HTTPS and point to a Supabase project.');
-}
-
-if (/service[_-]?role|sb_secret_/i.test(supabasePublishableKey)) {
-  throw new Error('A secret/service-role Supabase key must never be used in the browser.');
-}
-
-export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
+export const supabase = createClient(config.url, config.key, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
