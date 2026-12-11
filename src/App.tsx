@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { AboutSheet } from './components/AboutSheet';
@@ -59,7 +59,9 @@ export default function App() {
     if (section === 'drugs') setGuideDrugClass('all');
   };
 
-  const openGuide = (
+  // Stable reference: HomeScreen rebuilds its ~400-item search index whenever
+  // this function changes, which used to happen on every render.
+  const openGuide = useCallback((
     section: GuideSection,
     drugClass: 'all' | DrugClass = 'all',
     initialQuery = ''
@@ -70,7 +72,7 @@ export default function App() {
     setActiveTab('guide');
     setEducationOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  }, []);
 
   const toggleFavorite = (id: string) => {
     setFavorites((current) => {

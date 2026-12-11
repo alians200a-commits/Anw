@@ -2,7 +2,7 @@ import {
   ANESTHESIA_EQUIPMENT,
   type AnesthesiaEquipment,
 } from './equipment';
-import { supabase } from '../lib/supabase';
+import { getPublicSupabase, publicSupabaseConfigError } from '../lib/publicSupabase';
 import type { ContentMediaItem } from '../types/contentMedia';
 import { isSafePublishedMediaUrl, isSafeStoragePath } from '../utils/security';
 import { reportRuntimeIssue } from '../utils/runtimeDiagnostics';
@@ -71,6 +71,12 @@ export async function loadPublishedEquipmentContent(): Promise<RuntimeEquipmentC
   const fallback = localEquipmentContent();
 
   try {
+    const supabase = getPublicSupabase();
+    if (!supabase) {
+      reportRuntimeIssue('published-equipment', new Error(publicSupabaseConfigError() ?? 'Supabase is not configured.'));
+      return fallback;
+    }
+
     const { data, error } = await supabase
       .from('published_content_items')
       .select('slug,payload')

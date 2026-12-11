@@ -32,17 +32,17 @@ function GuideItems({ title, items }: { title: string; items: string[] }) {
   return (
     <details className="group rounded-[18px] border border-[#DCE5EA] bg-white px-3.5 py-3">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
-        <CaretDown size={15} weight="bold" className="text-[#526F85] transition group-open:rotate-180" />
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-[#EEF3F6] px-2 py-0.5 text-[10px] font-black text-[#5F7280]">{items.length}</span>
           <BilingualLabel label={title} className="text-[11px] font-black text-[#405E75]" />
         </div>
+        <CaretDown size={15} weight="bold" className="text-[#526F85] transition group-open:rotate-180" />
       </summary>
       <div className="mt-3 space-y-2.5 border-t border-black/[0.05] pt-3">
         {items.map((item, index) => (
-          <div key={index} className="flex items-start justify-end gap-2.5">
-            <p className="flex-1 text-right text-[11.5px] leading-[1.8] text-[#526675]"><MixedDirectionText text={item} /></p>
+          <div key={index} className="flex items-start gap-2.5">
             <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#5F7E95]" />
+            <p className="flex-1 text-right text-[11.5px] leading-[1.8] text-[#526675]"><MixedDirectionText text={item} /></p>
           </div>
         ))}
       </div>
@@ -85,6 +85,16 @@ function ClinicalGuideSheet({
         <div className="sticky top-0 z-10 border-b border-[#DDE5EA] bg-white px-4 pb-3.5 pt-3">
           <div className="mx-auto mb-3 h-1 w-11 rounded-full bg-[#B7C5CE]" />
           <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[20px] border border-[#D7E2E9] bg-[linear-gradient(145deg,#F8FBFC,#EEF4F7)] text-[#315672]">
+                <MedicalSiteIcon name="clinical" size={35} />
+              </span>
+              <div className="min-w-0 flex-1 text-right">
+                <span className="inline-flex rounded-full border border-[#DCE5EA] bg-[#EEF3F6] px-2.5 py-1 text-[10px] font-black text-[#405E75]">{guide.categoryAr}</span>
+                <h3 className="mt-2 text-[21px] font-black leading-7 text-[#183149]">{guide.titleAr}</h3>
+                <p className="mt-0.5 truncate text-[13px] font-bold text-[#526675]" dir="ltr">{guide.titleEn}</p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={onClose}
@@ -93,16 +103,6 @@ function ClinicalGuideSheet({
             >
               <X size={17} weight="bold" />
             </button>
-            <div className="flex min-w-0 flex-1 items-start justify-end gap-3">
-              <div className="min-w-0 flex-1 text-right">
-                <span className="inline-flex rounded-full border border-[#DCE5EA] bg-[#EEF3F6] px-2.5 py-1 text-[10px] font-black text-[#405E75]">{guide.categoryAr}</span>
-                <h3 className="mt-2 text-[21px] font-black leading-7 text-[#183149]">{guide.titleAr}</h3>
-                <p className="mt-0.5 truncate text-[13px] font-bold text-[#526675]" dir="ltr">{guide.titleEn}</p>
-              </div>
-              <span className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[20px] border border-[#D7E2E9] bg-[linear-gradient(145deg,#F8FBFC,#EEF4F7)] text-[#315672]">
-                <MedicalSiteIcon name="clinical" size={35} />
-              </span>
-            </div>
           </div>
         </div>
 
@@ -126,9 +126,9 @@ function ClinicalGuideSheet({
 
           {guide.clinicalNote && (
             <section className="rounded-[18px] border border-[#E8DFC9] bg-[#FFF9EE] px-3.5 py-3.5">
-              <div className="flex items-center justify-end gap-2">
-                <BilingualLabel label="ملاحظة سريرية | Clinical note" className="text-[11px] font-black text-[#8A6426]" />
+              <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#D9A441]" />
+                <BilingualLabel label="ملاحظة سريرية | Clinical note" className="text-[11px] font-black text-[#8A6426]" />
               </div>
               <p className="mt-2 text-[11.5px] leading-[1.8] text-[#5B5142]"><MixedDirectionText text={guide.clinicalNote} /></p>
             </section>
@@ -259,8 +259,8 @@ export function ClinicalGuidesDirectory({
             className="w-full rounded-[20px] border border-[#DCE5EA] bg-white px-3.5 py-3 text-right shadow-[0_5px_16px_rgba(16,45,79,0.045)] outline-none active:bg-[#F8FAFB] focus-visible:ring-2 focus-visible:ring-[#CCA039]/55"
           >
             <div className="flex items-start justify-between gap-3">
-              <span className="shrink-0 rounded-full bg-[#EEF3F6] px-2.5 py-1 text-[11px] font-black text-[#405E75]">
-                {guide.categoryAr}
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border border-[#D7E2E9] bg-[#F4F7F9] text-[#315672]">
+                <MedicalSiteIcon name="clinical" size={24} />
               </span>
               <div className="min-w-0 flex-1">
                 <h3 className="text-[13px] font-black text-[#183149]">{guide.titleAr}</h3>
@@ -268,8 +268,8 @@ export function ClinicalGuidesDirectory({
                   {guide.titleEn}
                 </p>
               </div>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border border-[#D7E2E9] bg-[#F4F7F9] text-[#315672]">
-                <MedicalSiteIcon name="clinical" size={24} />
+              <span className="shrink-0 rounded-full bg-[#EEF3F6] px-2.5 py-1 text-[11px] font-black text-[#405E75]">
+                {guide.categoryAr}
               </span>
             </div>
             <p className="mt-2 line-clamp-2 text-[11px] leading-5 text-[#526675]">{guide.summary}</p>

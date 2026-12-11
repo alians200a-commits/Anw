@@ -300,6 +300,37 @@ export function HomeScreen({
         <MorphingSearch items={searchItems} placeholder="ابحث في دليلي" />
       </section>
 
+      <section>
+        <div className="mb-2.5 flex items-center justify-between px-1">
+          <h3 className="text-[13px] font-black text-[#183149]">الأدوات</h3>
+          <span className="text-[10px] font-bold text-[#8A97A1]">وصول سريع</span>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {quickTools.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={item.onClick}
+              className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-[18px] border border-[#DCE5EA] bg-white px-1.5 text-center shadow-[0_6px_16px_rgba(16,45,79,0.05)] active:bg-[#F6F8F9]"
+            >
+              <span className={`grid h-11 w-11 place-items-center rounded-[14px] ${item.tone}`}>
+                <MedicalSiteIcon name={item.icon} size={25} />
+              </span>
+              <span className="text-[10px] font-black text-[#183149]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <NotificationStackMenu
+          title="الدليل التخديري"
+          description="أدوية، سوائل، معدات، مراحل التخدير، إجراءات ومصطلحات"
+          icon={<MedicalSiteIcon name="guide" size={27} />}
+          items={guideItems}
+        />
+      </section>
+
       <section className="overflow-hidden rounded-[26px] border border-[#D8E2E9] bg-[linear-gradient(105deg,#F7F0DE_0%,#F5F8FA_54%,#E7EEF3_100%)] shadow-[0_14px_32px_rgba(16,45,79,0.08)]">
         <div className="grid min-h-[190px] grid-cols-[1.25fr_.75fr] items-stretch">
           <div className="flex flex-col justify-between p-4 text-right">
@@ -329,29 +360,6 @@ export function HomeScreen({
         </div>
       </section>
 
-      <section>
-        <div className="mb-2.5 flex items-center justify-between px-1">
-          <span className="text-[10px] font-bold text-[#8A97A1]">وصول سريع</span>
-          <h3 className="text-[13px] font-black text-[#183149]">الأدوات</h3>
-        </div>
-        <div className="grid grid-cols-4 gap-2">
-          {quickTools.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={item.onClick}
-              className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-[18px] border border-[#DCE5EA] bg-white px-1.5 text-center shadow-[0_6px_16px_rgba(16,45,79,0.05)] active:bg-[#F6F8F9]"
-            >
-              <span className={`grid h-11 w-11 place-items-center rounded-[14px] ${item.tone}`}>
-                <MedicalSiteIcon name={item.icon} size={25} />
-              </span>
-              <span className="text-[10px] font-black text-[#183149]">{item.label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-
       <section aria-label="عالم التخدير">
         <button
           type="button"
@@ -372,6 +380,10 @@ export function HomeScreen({
 
       <section className="rounded-[22px] border border-[#DCE5EA] bg-[#F8FAFB] p-3.5">
         <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="text-right">
+            <h3 className="text-[12px] font-black text-[#183149]">نظرة سريعة</h3>
+            <p className="mt-0.5 text-[9px] font-semibold text-[#7A8995]">محتوى دليلي المتاح حاليًا</p>
+          </div>
           <button
             type="button"
             onClick={onOpenFavorites}
@@ -379,10 +391,6 @@ export function HomeScreen({
           >
             <Bookmark size={14} /> المحفوظات
           </button>
-          <div className="text-right">
-            <h3 className="text-[12px] font-black text-[#183149]">نظرة سريعة</h3>
-            <p className="mt-0.5 text-[9px] font-semibold text-[#7A8995]">محتوى دليلي المتاح حاليًا</p>
-          </div>
         </div>
 
         <div className="grid grid-cols-3 divide-x divide-x-reverse divide-[#DCE5EA] rounded-[16px] border border-[#E1E8ED] bg-white py-3 text-center">
@@ -390,15 +398,6 @@ export function HomeScreen({
           <div><div className="text-lg font-black tabular-nums text-[#173A63]">{ANESTHESIA_EQUIPMENT.length}</div><div className="mt-0.5 text-[9px] font-bold text-[#7A8995]">معدة</div></div>
           <div><div className="text-lg font-black tabular-nums text-[#9A7122]">{favoritesCount}</div><div className="mt-0.5 text-[9px] font-bold text-[#7A8995]">محفوظ</div></div>
         </div>
-      </section>
-
-      <section>
-        <NotificationStackMenu
-          title="الدليل التخديري"
-          description="أدوية، سوائل، معدات، مراحل التخدير، إجراءات ومصطلحات"
-          icon={<MedicalSiteIcon name="guide" size={27} />}
-          items={guideItems}
-        />
       </section>
     </div>
   );
