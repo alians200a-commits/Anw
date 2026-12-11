@@ -18,6 +18,8 @@ import {
   Users,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { cleanupPromotedDraftMedia, promoteMediaForPublish, rollbackPromotedPublicMedia } from '../lib/contentMediaStorage';
+import type { ContentMediaItem } from '../types/contentMedia';
 import MobileSelectSheet from './MobileSelectSheet';
 import type { AdminRole } from './adminTypes';
 import { adminDisplayName, isAdminRole } from './adminTypes';
@@ -241,13 +243,39 @@ export default function AdminAppV3() {
   };
 
   const publishApproved = async (item: ContentRow) => {
+    if (!profile) return;
     setBusyId(item.id); setNotice(''); setError('');
+    let rollbackPublicPaths: string[] = [];
     try {
-      const { data, error: updateError } = await supabase.from('content_items').update({ status: 'published' }).eq('id', item.id).eq('status', 'approved').eq('version', item.version).select('id,status,version');
+      // Images on an approved item still live in the private drafts bucket.
+      // Copy them to the public bucket and point the payload at the copies,
+      // otherwise the published item shows no images in the app.
+      const { data: current, error: readError } = await supabase.from('content_items').select('payload').eq('id', item.id).eq('status', 'approved').eq('version', item.version).maybeSingle();
+      if (readError) throw readError;
+      if (!current) throw new Error('العنصر تغيّر من مستخدم آخر. حدّث الصفحة قبل النشر.');
+
+      const payload = current.payload as Record<string, unknown> | null;
+      const media = payload && Array.isArray(payload.media) ? (payload.media as ContentMediaItem[]) : [];
+      const contentType = item.content_type === 'drug' || item.content_type === 'equipment' || item.content_type === 'fluid' ? item.content_type : null;
+      let update: { status: 'published'; payload?: Record<string, unknown> } = { status: 'published' };
+      let cleanupDraftPaths: string[] = [];
+      if (payload && contentType && media.length) {
+        const promoted = await promoteMediaForPublish(media, profile.id, contentType, item.slug);
+        rollbackPublicPaths = promoted.publicPathsToRollback;
+        cleanupDraftPaths = promoted.draftPathsToCleanup;
+        update = { status: 'published', payload: { ...payload, media: promoted.media } };
+      }
+
+      const { data, error: updateError } = await supabase.from('content_items').update(update).eq('id', item.id).eq('status', 'approved').eq('version', item.version).select('id,status,version');
       if (updateError) throw updateError;
       if (!data || data.length !== 1) throw new Error('العنصر تغيّر من مستخدم آخر. حدّث الصفحة قبل النشر.');
+      rollbackPublicPaths = [];
+      await cleanupPromotedDraftMedia(cleanupDraftPaths);
       setNotice(`تم نشر ${item.title_ar || item.title_en || item.slug}.`); await loadAdminState();
-    } catch (caught) { setError(caught instanceof Error ? caught.message : 'تعذر نشر العنصر.'); }
+    } catch (caught) {
+      if (rollbackPublicPaths.length) await rollbackPromotedPublicMedia(rollbackPublicPaths);
+      setError(caught instanceof Error ? caught.message : 'تعذر نشر العنصر.');
+    }
     finally { setBusyId(null); }
   };
 
