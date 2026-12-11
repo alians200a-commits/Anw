@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { BadgeInfo, X } from 'lucide-react';
 import { useModalSheetA11y } from '../hooks/useModalSheetA11y';
+import { FEATURES } from '../config/features';
+import { ICON_CREDITS } from '../config/iconCredits';
 
 interface AboutSheetProps {
   onClose: () => void;
@@ -79,19 +81,17 @@ export function AboutSheet({ onClose }: AboutSheetProps) {
             </div>
           </section>
 
+          {FEATURES.iconCredits && (
           <details className="rounded-xl border border-[#E0E7EC] bg-white px-3 py-2 text-[11px] text-[#526675]">
             <summary className="cursor-pointer font-bold text-[#315672]">حقوق الأيقونات المتحركة وذكر المصدر</summary>
             <p className="mt-2 leading-5">الأيقونات المجانية من Flaticon، وجميع حقوقها لمصمميها؛ الروابط التالية للائتمان طبقًا لشروط الاستخدام.</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <a href="https://www.flaticon.com/free-animated-icon/medical-care_19003377" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">عن الاختصاص</a>
-              <a href="https://www.flaticon.com/free-animated-icon/study_19018113" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">الدراسة بالعراق</a>
-              <a href="https://www.flaticon.com/free-animated-icon/brigade_16767237" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">كوادر التخدير</a>
-              <a href="https://www.flaticon.com/free-animated-icon/medical-assistant_14705080" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">التحضير للتخدير</a>
-              <a href="https://www.flaticon.com/free-animated-icon/student_17490060" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">بعد التخرج</a>
-              <a href="https://www.flaticon.com/free-animated-icon/first-aid_11706662" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">المهارات السريرية</a>
-              <a href="https://www.flaticon.com/free-animated-icon/anesthesia_19009171" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">أيقونة التخدير</a>
+              {ICON_CREDITS.map((credit) => (
+                <a key={credit.url} href={credit.url} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-[#F8FAFB] px-2 py-1.5 underline decoration-[#C3CCD3] underline-offset-2">{credit.label}</a>
+              ))}
             </div>
           </details>
+          )}
         </div>
       </div>
     </div>

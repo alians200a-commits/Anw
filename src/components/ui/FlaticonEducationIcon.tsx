@@ -18,7 +18,7 @@ export const FLATICON_EDUCATION_ICONS: Record<Exclude<EducationIconName, 'skills
 /**
  * Uses the original free Flaticon GIF, not CSS motion on a PNG or an AI icon.
  * No colored backing is applied to the asset itself.
- * Attribution for the free license belongs in AboutSheet.
+ * Attribution for the free license: src/config/iconCredits.ts and CREDITS.md.
  * GIF frame timing is defined by each original asset; synchronizing their
  * exact cycle durations would require licensing/local copies and retiming.
  */

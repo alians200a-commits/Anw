@@ -267,31 +267,25 @@ export function HomeScreen({
 
   return (
     <div className="space-y-6">
-      {/* Opening panel: welcome, search and what the guide holds, in one place. */}
-      <section className="relative rounded-[28px] border border-[#D8E2E9] bg-[linear-gradient(105deg,#F7F0DE_0%,#F5F8FA_54%,#E7EEF3_100%)] p-4 shadow-[0_14px_32px_rgba(16,45,79,0.08)] sm:p-5">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
-          <div className="absolute -left-12 -top-12 h-40 w-40 rounded-full bg-white/60 blur-2xl" />
+      {/* Opening panel. On phones it carries on from the navy header, so the
+          header, the question and the search read as one block. */}
+      <section className="-mx-4 -mt-4 rounded-b-[32px] bg-[#0A2037] px-5 pb-6 pt-1 sm:-mx-6 sm:-mt-5 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-[28px] lg:pt-6">
+        <h2 className="text-[21px] font-black leading-8 text-white">وين تحب تبدأ؟</h2>
+        <p className="mt-0.5 text-[11px] font-semibold leading-5 text-white/65">دواء، جهاز، سائل أو مصطلح، كله بمكان واحد.</p>
+
+        <div className="mt-4">
+          <MorphingSearch items={searchItems} placeholder="ابحث في دليلي" />
         </div>
 
-        <div className="relative">
-          <p className="text-[10px] font-bold text-[#9A7122]">دليلي | مملكة التخدير</p>
-          <h2 className="mt-1 text-[22px] font-black leading-8 text-[#183149]">وين تحب تبدأ؟</h2>
-          <p className="mt-1 text-[11px] font-semibold leading-5 text-[#5F7280]">دليلك السريع في التخدير: دواء، جهاز، سائل أو مصطلح.</p>
-
-          <div className="mt-4">
-            <MorphingSearch items={searchItems} placeholder="ابحث في دليلي" />
-          </div>
-
-          <dl className="mt-4 grid grid-cols-3 divide-x divide-x-reverse divide-[#E1E8ED] rounded-[16px] border border-white/80 bg-white/75 py-2.5 text-center">
-            {contentStats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="sr-only">{stat.label}</dt>
-                <dd className="text-lg font-black tabular-nums text-[#173A63]">{stat.value}</dd>
-                <dd aria-hidden="true" className="mt-0.5 text-[9px] font-bold text-[#7A8995]">{stat.label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <dl className="mt-5 grid grid-cols-3 divide-x divide-x-reverse divide-white/10 text-center">
+          {contentStats.map((stat) => (
+            <div key={stat.label}>
+              <dt className="sr-only">{stat.label}</dt>
+              <dd className="text-[19px] font-black tabular-nums leading-6 text-[#E2BC5A]">{stat.value}</dd>
+              <dd aria-hidden="true" className="mt-0.5 text-[10px] font-bold text-white/60">{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* On wide screens the side panel already lists these sections. */}
