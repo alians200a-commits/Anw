@@ -1,8 +1,24 @@
-export function KingdomHeader() {
+import { Menu } from 'lucide-react';
+
+interface KingdomHeaderProps {
+  /** Opens the side panel on phones; the button is hidden where the panel is always shown. */
+  onOpenMenu: () => void;
+}
+
+export function KingdomHeader({ onOpenMenu }: KingdomHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-[#0A2037] bg-[#0A2037]">
-      <div className="mx-auto grid min-h-[108px] max-w-3xl grid-cols-[72px_1fr_72px] items-center px-4 py-3">
-        <div aria-hidden="true" />
+      <div className="mx-auto grid min-h-[108px] max-w-6xl grid-cols-[72px_1fr_72px] items-center px-4 py-3">
+        <div className="flex justify-start">
+          <button
+            type="button"
+            onClick={onOpenMenu}
+            aria-label="فتح القائمة"
+            className="grid h-11 w-11 place-items-center rounded-2xl border border-white/20 text-white outline-none focus-visible:ring-2 focus-visible:ring-[#CCA039]/70 active:bg-white/10 lg:hidden"
+          >
+            <Menu size={24} strokeWidth={2.2} />
+          </button>
+        </div>
 
         <div className="flex flex-col items-center justify-center gap-[7px] text-center">
           <h1

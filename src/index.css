@@ -114,3 +114,19 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Side panel drawer (phones): slides in from the right, the reading start in RTL. */
+@keyframes side-nav-drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.side-nav-drawer {
+  animation: side-nav-drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-nav-drawer {
+    animation: none;
+  }
+}

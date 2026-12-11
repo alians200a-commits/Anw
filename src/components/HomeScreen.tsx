@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BadgeInfo, Bookmark, ChevronLeft, HeartPulse, Sparkles } from 'lucide-react';
+import { Bookmark, ChevronLeft, HeartPulse, Sparkles } from 'lucide-react';
 import { FlaticonEducationIcon } from './ui/FlaticonEducationIcon';
 import {
   ANESTHESIA_DRUGS,
@@ -29,7 +29,6 @@ interface HomeScreenProps {
     drugClass?: 'all' | DrugClass,
     initialQuery?: string
   ) => void;
-  onOpenAbout: () => void;
   onOpenGames: () => void;
   onOpenEducation: () => void;
   onOpenFavorites: () => void;
@@ -85,7 +84,6 @@ function drugSearchIconPair(classes: DrugClass[]) {
 
 export function HomeScreen({
   openGuide,
-  onOpenAbout,
   onOpenGames,
   onOpenEducation,
   onOpenFavorites,
@@ -264,65 +262,19 @@ export function HomeScreen({
     }
   ];
 
-  const quickTools: Array<{
-    id: string;
-    label: string;
-    icon: MedicalSiteIconName;
-    tone: string;
-    onClick: () => void;
-  }> = [
-    { id: 'drugs', label: 'الأدوية', icon: 'drugs', tone: 'bg-[#F4E9D2] text-[#8A6426]', onClick: () => openGuide('drugs') },
-    { id: 'equipment', label: 'المعدات', icon: 'equipment', tone: 'bg-[#E8EEF3] text-[#315672]', onClick: () => openGuide('equipment') },
-    { id: 'stages', label: 'المراحل', icon: 'stages', tone: 'bg-[#EDF1E5] text-[#5D7047]', onClick: () => openGuide('stages') },
-    { id: 'learn', label: 'تعلّم', icon: 'learn', tone: 'bg-[#EFE8F4] text-[#66527B]', onClick: onOpenGames },
-  ];
-
   return (
     <div className="space-y-5">
       <section>
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold text-[#526675]">دليلك السريع في التخدير</p>
-            <h2 className="mt-1 text-xl font-black text-[#183149]">وين تحب تبدأ؟</h2>
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenAbout}
-            aria-label="حول تطبيق دليلي"
-            title="حول التطبيق"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#E5D3A1] bg-[linear-gradient(145deg,#FFFDF7_0%,#F7F0DE_100%)] text-[#A87916] shadow-[0_7px_18px_rgba(24,49,73,0.08)] active:scale-95"
-          >
-            <BadgeInfo size={22} strokeWidth={2.15} />
-          </button>
+        <div className="mb-3">
+          <p className="text-[11px] font-bold text-[#526675]">دليلك السريع في التخدير</p>
+          <h2 className="mt-1 text-xl font-black text-[#183149]">وين تحب تبدأ؟</h2>
         </div>
 
         <MorphingSearch items={searchItems} placeholder="ابحث في دليلي" />
       </section>
 
-      <section>
-        <div className="mb-2.5 flex items-center justify-between px-1">
-          <h3 className="text-[13px] font-black text-[#183149]">الأدوات</h3>
-          <span className="text-[10px] font-bold text-[#8A97A1]">وصول سريع</span>
-        </div>
-        <div className="grid grid-cols-4 gap-2">
-          {quickTools.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={item.onClick}
-              className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-[18px] border border-[#DCE5EA] bg-white px-1.5 text-center shadow-[0_6px_16px_rgba(16,45,79,0.05)] active:bg-[#F6F8F9]"
-            >
-              <span className={`grid h-11 w-11 place-items-center rounded-[14px] ${item.tone}`}>
-                <MedicalSiteIcon name={item.icon} size={25} />
-              </span>
-              <span className="text-[10px] font-black text-[#183149]">{item.label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section>
+      {/* On wide screens the side panel already lists these sections. */}
+      <section className="lg:hidden">
         <NotificationStackMenu
           title="الدليل التخديري"
           description="أدوية، سوائل، معدات، مراحل التخدير، إجراءات ومصطلحات"

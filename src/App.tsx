@@ -8,6 +8,7 @@ import { GuideScreen, type GuideSection } from './components/GuideScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { EducationScreen } from './components/EducationScreen';
 import { KingdomHeader } from './components/KingdomHeader';
+import { SideNavColumn, SideNavDrawer, type NavLocation, type NavTarget } from './components/SideNav';
 import type { DrugClass } from './data/drugs';
 import { reportRuntimeIssue } from './utils/runtimeDiagnostics';
 
@@ -35,6 +36,7 @@ export default function App() {
   const [favorites, setFavorites] = useState<Set<string>>(() => loadFavorites());
   const [aboutOpen, setAboutOpen] = useState(false);
   const [educationOpen, setEducationOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -43,6 +45,19 @@ export default function App() {
       reportRuntimeIssue('favorites-storage', error);
     }
   }, [favorites]);
+
+  // The drawer is for narrow screens only; close it if the window widens to
+  // the layout that shows the side panel permanently.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const closeIfWide = () => {
+      if (wide.matches) setMenuOpen(false);
+    };
+    closeIfWide();
+    wide.addEventListener('change', closeIfWide);
+    return () => wide.removeEventListener('change', closeIfWide);
+  }, [menuOpen]);
 
   const handleTabChange = (tab: AppTab) => {
     setEducationOpen(false);
@@ -83,6 +98,36 @@ export default function App() {
     });
   };
 
+  const navigate = (target: NavTarget) => {
+    setMenuOpen(false);
+    if (target.kind === 'guide') {
+      openGuide(target.section);
+      return;
+    }
+    if (target.kind === 'education') {
+      setEducationOpen(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    handleTabChange(target.kind);
+  };
+
+  const navLocation: NavLocation = educationOpen
+    ? 'education'
+    : activeTab === 'guide'
+      ? `guide:${guideSection}`
+      : activeTab;
+
+  const sideNavProps = {
+    location: navLocation,
+    favoritesCount: favorites.size,
+    onNavigate: navigate,
+    onOpenAbout: () => {
+      setMenuOpen(false);
+      setAboutOpen(true);
+    }
+  };
+
   let screen;
   if (educationOpen) {
     screen = <EducationScreen onBack={() => { setEducationOpen(false); window.scrollTo({ top: 0, behavior: 'auto' }); }} />;
@@ -111,7 +156,6 @@ export default function App() {
     screen = (
       <HomeScreen
         openGuide={openGuide}
-        onOpenAbout={() => setAboutOpen(true)}
         onOpenGames={() => handleTabChange('games')}
         onOpenEducation={() => { setEducationOpen(true); window.scrollTo({ top: 0, behavior: 'auto' }); }}
         onOpenFavorites={() => handleTabChange('favorites')}
@@ -126,18 +170,23 @@ export default function App() {
         dir="rtl"
         className="min-h-screen bg-white text-[#183149] selection:bg-[#CCA039]/30 selection:text-[#0A2037]"
       >
-      <KingdomHeader />
+      <KingdomHeader onOpenMenu={() => setMenuOpen(true)} />
 
-      <main className="relative mx-auto w-full max-w-3xl px-4 pb-24 pt-4 sm:px-6 sm:pt-5">
-        <div
-          key={activeTab}
-          className={activeTab === 'guide' ? 'readable-guide-content' : undefined}
-        >
-          {screen}
-        </div>
-      </main>
+      <div className="mx-auto flex w-full max-w-6xl lg:gap-6 lg:px-6">
+        <SideNavColumn {...sideNavProps} />
+
+        <main className="relative mx-auto w-full min-w-0 max-w-3xl flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-5 lg:px-0 lg:pb-12">
+          <div
+            key={activeTab}
+            className={activeTab === 'guide' ? 'readable-guide-content' : undefined}
+          >
+            {screen}
+          </div>
+        </main>
+      </div>
 
         <BottomNav active={activeTab} onChange={handleTabChange} />
+        {menuOpen ? <SideNavDrawer {...sideNavProps} onClose={() => setMenuOpen(false)} /> : null}
         {aboutOpen ? <AboutSheet onClose={() => setAboutOpen(false)} /> : null}
       </div>
     </MotionConfig>
