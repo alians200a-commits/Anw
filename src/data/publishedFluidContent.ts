@@ -64,7 +64,7 @@ export function localFluidContent(): RuntimeFluidContent {
 export async function loadPublishedFluidContent(): Promise<RuntimeFluidContent> {
   const fallback = localFluidContent();
   try {
-    const supabase = getPublicSupabase();
+    const supabase = await getPublicSupabase();
     if (!supabase) {
       reportRuntimeIssue('published-fluids', new Error(publicSupabaseConfigError() ?? 'Supabase is not configured.'));
       return fallback;

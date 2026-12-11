@@ -81,7 +81,7 @@ export async function loadPublishedDrugContent(): Promise<RuntimeDrugContent> {
   const fallback = localDrugContent();
 
   try {
-    const supabase = getPublicSupabase();
+    const supabase = await getPublicSupabase();
     if (!supabase) {
       reportRuntimeIssue('published-drugs', new Error(publicSupabaseConfigError() ?? 'Supabase is not configured.'));
       return fallback;

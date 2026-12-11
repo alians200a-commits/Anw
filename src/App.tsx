@@ -1,16 +1,27 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { AboutSheet } from './components/AboutSheet';
 import { FavoritesScreen } from './components/FavoritesScreen';
-import { GamesHub } from './components/GamesHub';
 import { GuideScreen, type GuideSection } from './components/GuideScreen';
 import { HomeScreen } from './components/HomeScreen';
-import { EducationScreen } from './components/EducationScreen';
 import { KingdomHeader } from './components/KingdomHeader';
 import { SideNavColumn, SideNavDrawer, type NavLocation, type NavTarget } from './components/SideNav';
 import type { DrugClass } from './data/drugs';
 import { reportRuntimeIssue } from './utils/runtimeDiagnostics';
+
+// The games and the education world are large and only some readers open
+// them, so they load on first use instead of with the first page.
+const GamesHub = lazy(() => import('./components/GamesHub').then((module) => ({ default: module.GamesHub })));
+const EducationScreen = lazy(() => import('./components/EducationScreen').then((module) => ({ default: module.EducationScreen })));
+
+function ScreenLoading() {
+  return (
+    <div role="status" className="grid min-h-[40vh] place-items-center text-[12px] font-black text-[#526675]">
+      جاري التحميل…
+    </div>
+  );
+}
 
 const FAVORITES_KEY = 'kingdom-anesthesia:favorites';
 
@@ -180,7 +191,7 @@ export default function App() {
             key={activeTab}
             className={activeTab === 'guide' ? 'readable-guide-content' : undefined}
           >
-            {screen}
+            <Suspense fallback={<ScreenLoading />}>{screen}</Suspense>
           </div>
         </main>
       </div>

@@ -1,39 +1,39 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { readSupabaseConfig } from './supabaseConfig';
 
-let client: SupabaseClient | null = null;
-let checked = false;
-let configError: string | null = null;
+let clientPromise: Promise<SupabaseClient | null> | null = null;
 
 /**
- * Read-only client for published content in the public app. Returns null (and
- * the caller shows the bundled local content) when the hosting environment has
- * no valid Supabase configuration, instead of throwing at import time and
- * leaving a blank page.
+ * Read-only client for published content in the public app. Resolves to null
+ * (and the caller shows the bundled local content) when the hosting
+ * environment has no valid Supabase configuration, instead of throwing at
+ * import time and leaving a blank page.
+ *
+ * The Supabase library is imported on first use so it is not part of the
+ * first page the reader downloads; the bundled content shows meanwhile.
  */
-export function getPublicSupabase(): SupabaseClient | null {
-  if (!checked) {
-    checked = true;
+export function getPublicSupabase(): Promise<SupabaseClient | null> {
+  if (!clientPromise) {
     const config = readSupabaseConfig();
-    if (config.ok) {
-      client = createClient(config.url, config.key, {
-        auth: {
-          // Visitors never sign in on the public site; keep this client from
-          // touching the admin session stored by the admin client.
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-          storageKey: 'dalili-public-reader',
-        },
-      });
-    } else {
-      configError = config.error;
-    }
+    clientPromise = config.ok
+      ? import('@supabase/supabase-js').then(({ createClient }) =>
+          createClient(config.url, config.key, {
+            auth: {
+              // Visitors never sign in on the public site; keep this client from
+              // touching the admin session stored by the admin client.
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false,
+              storageKey: 'dalili-public-reader',
+            },
+          })
+        )
+      : Promise.resolve(null);
   }
-  return client;
+  return clientPromise;
 }
 
 export function publicSupabaseConfigError(): string | null {
-  getPublicSupabase();
-  return configError;
+  const config = readSupabaseConfig();
+  return config.ok ? null : config.error;
 }

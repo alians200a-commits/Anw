@@ -71,7 +71,7 @@ export async function loadPublishedEquipmentContent(): Promise<RuntimeEquipmentC
   const fallback = localEquipmentContent();
 
   try {
-    const supabase = getPublicSupabase();
+    const supabase = await getPublicSupabase();
     if (!supabase) {
       reportRuntimeIssue('published-equipment', new Error(publicSupabaseConfigError() ?? 'Supabase is not configured.'));
       return fallback;
