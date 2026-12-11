@@ -4,5 +4,7 @@
  */
 export const FEATURES = {
   /** «حالة اليوم» card on the home screen (daily case that opens the simulation). */
-  todayCase: false
+  todayCase: false,
+  /** «المحاكاة والألعاب» (the تعلّم tab). While false it shows «قريباً» and does not open. */
+  simulation: false
 } as const;

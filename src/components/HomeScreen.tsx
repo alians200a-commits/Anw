@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Bookmark, ChevronLeft, HeartPulse, Sparkles } from 'lucide-react';
+import { ChevronLeft, HeartPulse, Sparkles } from 'lucide-react';
 import { FlaticonEducationIcon } from './ui/FlaticonEducationIcon';
 import {
   ANESTHESIA_DRUGS,
@@ -32,8 +32,6 @@ interface HomeScreenProps {
   ) => void;
   onOpenGames: () => void;
   onOpenEducation: () => void;
-  onOpenFavorites: () => void;
-  favoritesCount: number;
 }
 
 const guideIcon: Record<GuideSection, MedicalSiteIconName> = {
@@ -86,9 +84,7 @@ function drugSearchIconPair(classes: DrugClass[]) {
 export function HomeScreen({
   openGuide,
   onOpenGames,
-  onOpenEducation,
-  onOpenFavorites,
-  favoritesCount,
+  onOpenEducation
 }: HomeScreenProps) {
   const searchItems = useMemo<MorphingSearchItem[]>(() => {
     const drugs: MorphingSearchItem[] = ANESTHESIA_DRUGS.map((drug) => ({
@@ -263,15 +259,39 @@ export function HomeScreen({
     }
   ];
 
+  const contentStats = [
+    { label: 'دواء', value: ANESTHESIA_DRUGS.length },
+    { label: 'سائل وريدي', value: INTRAVENOUS_FLUIDS.length },
+    { label: 'جهاز ومعدة', value: ANESTHESIA_EQUIPMENT.length }
+  ];
+
   return (
-    <div className="space-y-5">
-      <section>
-        <div className="mb-3">
-          <p className="text-[11px] font-bold text-[#526675]">دليلك السريع في التخدير</p>
-          <h2 className="mt-1 text-xl font-black text-[#183149]">وين تحب تبدأ؟</h2>
+    <div className="space-y-6">
+      {/* Opening panel: welcome, search and what the guide holds, in one place. */}
+      <section className="relative rounded-[28px] border border-[#D8E2E9] bg-[linear-gradient(105deg,#F7F0DE_0%,#F5F8FA_54%,#E7EEF3_100%)] p-4 shadow-[0_14px_32px_rgba(16,45,79,0.08)] sm:p-5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
+          <div className="absolute -left-12 -top-12 h-40 w-40 rounded-full bg-white/60 blur-2xl" />
         </div>
 
-        <MorphingSearch items={searchItems} placeholder="ابحث في دليلي" />
+        <div className="relative">
+          <p className="text-[10px] font-bold text-[#9A7122]">دليلي | مملكة التخدير</p>
+          <h2 className="mt-1 text-[22px] font-black leading-8 text-[#183149]">وين تحب تبدأ؟</h2>
+          <p className="mt-1 text-[11px] font-semibold leading-5 text-[#5F7280]">دليلك السريع في التخدير: دواء، جهاز، سائل أو مصطلح.</p>
+
+          <div className="mt-4">
+            <MorphingSearch items={searchItems} placeholder="ابحث في دليلي" />
+          </div>
+
+          <dl className="mt-4 grid grid-cols-3 divide-x divide-x-reverse divide-[#E1E8ED] rounded-[16px] border border-white/80 bg-white/75 py-2.5 text-center">
+            {contentStats.map((stat) => (
+              <div key={stat.label}>
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="text-lg font-black tabular-nums text-[#173A63]">{stat.value}</dd>
+                <dd aria-hidden="true" className="mt-0.5 text-[9px] font-bold text-[#7A8995]">{stat.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       {/* On wide screens the side panel already lists these sections. */}
@@ -290,40 +310,17 @@ export function HomeScreen({
         <button
           type="button"
           onClick={onOpenEducation}
-          className="flex w-full items-center gap-3 rounded-[22px] border border-[#DCE5EA] bg-[linear-gradient(105deg,#F7F0DE_0%,#F5F8FA_54%,#E7EEF3_100%)] p-3.5 text-right shadow-[0_9px_24px_rgba(16,45,79,0.07)] outline-none transition-colors hover:border-[#BED0DC] active:bg-[#EFF4F8] focus-visible:ring-2 focus-visible:ring-[#CCA039]/55"
+          className="flex w-full items-center gap-3 rounded-[22px] border border-[#DCE5EA] bg-white p-3.5 text-right shadow-[0_9px_24px_rgba(16,45,79,0.07)] outline-none transition-colors hover:border-[#BED0DC] active:bg-[#F7F9FA] focus-visible:ring-2 focus-visible:ring-[#CCA039]/55"
         >
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[17px] border border-white/80 bg-white/85 text-[#315672] shadow-[0_6px_16px_rgba(24,49,73,0.06)]">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[17px] border border-[#EEF2F5] bg-[#F7F9FA] text-[#315672]">
             <FlaticonEducationIcon name="intro" size={42} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="text-[10px] font-bold text-[#9A7122]">دليلي | مملكة التخدير</span>
-            <span className="mt-1 block text-[16px] font-black text-[#183149]">عالم التخدير</span>
+            <span className="block text-[16px] font-black text-[#183149]">عالم التخدير</span>
             <span className="mt-1 block text-[11px] font-semibold leading-5 text-[#5F7280]">الدراسة والكوادر والمهارات والتحضير للتخدير</span>
           </span>
           <ChevronLeft size={19} className="shrink-0 text-[#315672]" aria-hidden="true" />
         </button>
-      </section>
-
-      <section className="rounded-[22px] border border-[#DCE5EA] bg-[#F8FAFB] p-3.5">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="text-right">
-            <h3 className="text-[12px] font-black text-[#183149]">نظرة سريعة</h3>
-            <p className="mt-0.5 text-[9px] font-semibold text-[#7A8995]">محتوى دليلي المتاح حاليًا</p>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenFavorites}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-[12px] border border-[#DCE5EA] bg-white px-3 text-[10px] font-black text-[#526675]"
-          >
-            <Bookmark size={14} /> المحفوظات
-          </button>
-        </div>
-
-        <div className="grid grid-cols-3 divide-x divide-x-reverse divide-[#DCE5EA] rounded-[16px] border border-[#E1E8ED] bg-white py-3 text-center">
-          <div><div className="text-lg font-black tabular-nums text-[#173A63]">{ANESTHESIA_DRUGS.length}</div><div className="mt-0.5 text-[9px] font-bold text-[#7A8995]">دواء</div></div>
-          <div><div className="text-lg font-black tabular-nums text-[#173A63]">{ANESTHESIA_EQUIPMENT.length}</div><div className="mt-0.5 text-[9px] font-bold text-[#7A8995]">معدة</div></div>
-          <div><div className="text-lg font-black tabular-nums text-[#9A7122]">{favoritesCount}</div><div className="mt-0.5 text-[9px] font-bold text-[#7A8995]">محفوظ</div></div>
-        </div>
       </section>
     </div>
   );
