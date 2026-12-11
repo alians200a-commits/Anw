@@ -8,8 +8,8 @@ export const FEATURES = {
   /** «المحاكاة والألعاب» (the تعلّم tab). While false it shows «قريباً» and does not open. */
   simulation: false,
   /**
-   * Flaticon credits in «حول التطبيق». The free Flaticon licence asks for
-   * credit, so keep this on unless the icons are covered by a Premium plan.
+   * Flaticon credits section in «حول التطبيق». Hidden for now; the credits
+   * are kept in src/config/iconCredits.ts and CREDITS.md. Set to true to show them again.
    */
-  iconCredits: true
+  iconCredits: false
 } as const;
